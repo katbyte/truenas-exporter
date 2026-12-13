@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The licence is now AGPL-3.0.** Anyone who runs a changed copy for others over a network must share their changes.
+
 ## 0.3.2 (2026-10-18)
 
 - **The log says which version is running** as `print` and `serve` start, at `INFO`: `starting truenas-exporter v0.3.2`, then the commit it was built from in brackets. `truenas-exporter version` now names the commit too.
