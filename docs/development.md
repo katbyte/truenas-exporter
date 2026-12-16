@@ -56,4 +56,4 @@ On a furnished NAS one more test runs. It looks for each of those things on the 
 
 It needs qemu and an x86-64 Linux machine with `/dev/kvm`. TrueNAS has no build for a Mac's processor. The first run installs TrueNAS, which takes about ten minutes. Later runs start from the installed disk.
 
-The `acceptance` workflow runs this on every push.
+The `acceptance` workflow runs this on every push, against TrueNAS 27 and 25.10. `TRUENAS_TEST_VERSION=25.10.7 make testacc` runs the older one.

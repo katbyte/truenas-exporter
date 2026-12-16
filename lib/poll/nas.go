@@ -72,7 +72,7 @@ var PoolStatuses = []string{"ONLINE", "DEGRADED", "FAULTED", "OFFLINE", "UNAVAIL
 type Pool struct {
 	Name   string
 	Status string
-	// Healthy is the NAS's own word on the pool, and Warning its word that something wants looking at though the pool is healthy.
+	// Healthy is whether the pool is undamaged, and Warning that something wants looking at though it is healthy.
 	Healthy bool
 	Warning bool
 	// Size, Allocated, Free and Freeing are in bytes.

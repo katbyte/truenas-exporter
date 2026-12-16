@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Built for and tested on TrueNAS 27.** It still runs on 25.10.
+- **A damaged pool is unhealthy on TrueNAS 27 too.** A 27 calls it healthy; `truenas_pool_healthy` and `truenas_pool_warning` now go by what ZFS says.
 - **A TrueNAS 26 or later can be reached through a reverse proxy.** `--no-channel-binding` lets its login through.
 - **The licence is now AGPL-3.0.** Anyone who runs a changed copy for others over a network must share their changes.
 - **Built with Go 1.27.5, which closes a hole that let a forged certificate pass as real.**

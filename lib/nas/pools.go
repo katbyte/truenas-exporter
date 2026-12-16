@@ -2,6 +2,7 @@ package nas
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/katbyte/go-kt/pointer"
@@ -10,7 +11,7 @@ import (
 )
 
 // poolFields is what is read of a pool.
-var poolFields = []any{"name", "status", "healthy", "warning", "size", "allocated", "free", "freeing", "fragmentation", "scan", "topology"}
+var poolFields = []any{"name", "status", "status_code", "healthy", "warning", "size", "allocated", "free", "freeing", "fragmentation", "scan", "topology"}
 
 // Pools asks the NAS for its pools, the boot pool not among them.
 func (n *NAS) Pools(ctx context.Context) ([]poll.Pool, error) {
@@ -34,16 +35,35 @@ func (n *NAS) BootPool(ctx context.Context) (poll.Pool, error) {
 		return poll.Pool{}, err
 	}
 
-	return pool(&truenas.PoolQueryResultItem{Name: boot.Name, Status: boot.Status, Healthy: boot.Healthy, Warning: boot.Warning, Size: boot.Size, Allocated: boot.Allocated, Free: boot.Free, Freeing: boot.Freeing, Fragmentation: boot.Fragmentation, Scan: boot.Scan, Topology: boot.Topology}), nil
+	return pool(&truenas.PoolQueryResultItem{Name: boot.Name, Status: boot.Status, StatusCode: boot.StatusCode, Healthy: boot.Healthy, Warning: boot.Warning, Size: boot.Size, Allocated: boot.Allocated, Free: boot.Free, Freeing: boot.Freeing, Fragmentation: boot.Fragmentation, Scan: boot.Scan, Topology: boot.Topology}), nil
+}
+
+// troubled are ZFS's codes for a pool that is damaged and still working: a disk gone or failing, or data that is lost. noted are its codes for a
+// pool that only wants looking at: one rebuilding onto a new disk, or able to take newer features.
+var (
+	troubled = []string{"MISSING_DEV_R", "CORRUPT_LABEL_R", "FAULTED_DEV_R", "CORRUPT_DATA", "BAD_LOG", "IO_FAILURE_WAIT", "IO_FAILURE_CONTINUE", "FAILING_DEV"}
+	noted    = []string{"RESILVERING", "VERSION_OLDER", "FEAT_DISABLED", "NON_NATIVE_ASHIFT"}
+)
+
+// health is whether a pool is healthy, and whether it only wants looking at. A TrueNAS 27 calls a pool healthy through a failing disk and through
+// lost data, so ZFS's code for the pool is read beside the NAS's word: both then mean what they did on an older NAS.
+func health(p *truenas.PoolQueryResultItem) (healthy, warning bool) {
+	if p.StatusCode == "" {
+		return p.Healthy, p.Warning
+	}
+
+	return p.Healthy && !slices.Contains(troubled, p.StatusCode), slices.Contains(noted, p.StatusCode)
 }
 
 // pool is a pool in the poller's words. A pool that is not imported has little but its name and status: the rest is nothing at all.
 func pool(p *truenas.PoolQueryResultItem) poll.Pool {
+	healthy, warning := health(p)
+
 	out := poll.Pool{
 		Name:      p.Name,
 		Status:    p.Status,
-		Healthy:   p.Healthy,
-		Warning:   p.Warning,
+		Healthy:   healthy,
+		Warning:   warning,
 		Size:      int64(p.Size),
 		Allocated: int64(p.Allocated),
 		Free:      int64(p.Free),
@@ -77,8 +97,8 @@ func scan(s *truenas.PoolScan) *poll.Scan {
 	}
 
 	out := &poll.Scan{
-		Function:  s.Function,
-		State:     s.State,
+		Function:  string(s.Function),
+		State:     string(s.State),
 		Started:   s.StartTime.Time,
 		Ended:     s.EndTime.Time,
 		Progress:  ratio(s.Percentage),
@@ -86,7 +106,7 @@ func scan(s *truenas.PoolScan) *poll.Scan {
 		Examined:  int64(s.BytesProcessed),
 		Issued:    int64(s.BytesIssued),
 		Errors:    int64(s.Errors),
-		Paused:    s.Pause != nil,
+		Paused:    !s.Pause.IsZero(),
 	}
 
 	if s.TotalSecsLeft != nil {

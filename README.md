@@ -12,7 +12,7 @@ Reports how a [TrueNAS](https://www.truenas.com) is doing as a [Prometheus](http
 
 TrueNAS's own reporting says how busy the machine is. This says whether the storage is well: pool health, errors on each disk, scrubs, space, snapshots, alerts and whether last night's backup ran.
 
-**It only reads, and it names no people.** It runs on another machine and installs nothing on the NAS. Share names, client addresses and alert text never reach the page. Written for TrueNAS 25.10.
+**It only reads, and it names no people.** It runs on another machine and installs nothing on the NAS. Share names, client addresses and alert text never reach the page. Written for TrueNAS 27, and run against 25.10 too.
 
 ## Install
 

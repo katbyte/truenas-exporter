@@ -279,6 +279,25 @@ func TestAPoolWithLittleToSay(t *testing.T) {
 	same(t, "pools", got, []poll.Pool{{Name: "gone", Status: "OFFLINE"}, {Name: "new", Status: "ONLINE", Healthy: true}})
 }
 
+// A TrueNAS 27 calls a pool healthy through a failing disk and warns of it, where an older one called it unhealthy and warned of an upgrade. The
+// pool is read the older way on both, by ZFS's own code for it.
+func TestADamagedPoolIsUnhealthyWhateverTheNASCallsIt(t *testing.T) {
+	t.Parallel()
+
+	got, err := of(&canned{instead: map[string]string{"pool.query": `[
+		{"name": "failing", "status": "ONLINE", "status_code": "FAILING_DEV", "healthy": true, "warning": true},
+		{"name": "lost", "status": "ONLINE", "status_code": "CORRUPT_DATA", "healthy": true, "warning": true},
+		{"name": "older", "status": "ONLINE", "status_code": "FEAT_DISABLED", "healthy": true, "warning": false},
+		{"name": "fine", "status": "ONLINE", "status_code": "OK", "healthy": true, "warning": false},
+		{"name": "degraded", "status": "DEGRADED", "status_code": "OK", "healthy": false, "warning": false}
+	]`}}).Pools(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	same(t, "pools", got, []poll.Pool{{Name: "failing", Status: "ONLINE"}, {Name: "lost", Status: "ONLINE"}, {Name: "older", Status: "ONLINE", Healthy: true, Warning: true}, {Name: "fine", Status: "ONLINE", Healthy: true}, {Name: "degraded", Status: "DEGRADED"}})
+}
+
 // A resilver under way: how far it has got and how long is left. And the disks of a vdev however deep: one being replaced sits beside its
 // replacement a level down, and one the NAS can no longer find has no name, so it goes by the number the pool knows it by.
 func TestAResilverAndTheDisksUnderIt(t *testing.T) {

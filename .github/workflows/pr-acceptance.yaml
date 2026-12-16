@@ -22,9 +22,16 @@ jobs:
   # the one place the page is held to what a real TrueNAS says and not to answers saved from one: TrueNAS is installed in a virtual machine on
   # the runner by truenas-mcp's own test environment, set up with a pool and a read-only user, and the program is run against it as that user
   acceptance:
-    name: acceptance (against a real TrueNAS in a virtual machine)
+    name: acceptance (against a real TrueNAS ${{ matrix.version }} in a virtual machine)
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # the client is made from the newest release's description, and the program has to run on the release before all the same
+        version: ['27.0.0', '25.10.7']
+    env:
+      TRUENAS_TEST_VERSION: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +66,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/truenas-mcp/testenv/installed-*.qcow2
-          key: truenas-installed-${{ hashFiles('.testnas/.scripts/testenv.sh', '.testnas/acceptance/testnas/installer.go') }}
+          key: truenas-installed-${{ matrix.version }}-${{ hashFiles('.testnas/.scripts/testenv.sh', '.testnas/acceptance/testnas/installer.go') }}
 
       # the installer disc is over 2 GB and is only needed for the install, so it is not kept
       - name: Install TrueNAS
@@ -73,7 +80,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/truenas-mcp/testenv/installed-*.qcow2
-          key: truenas-installed-${{ hashFiles('.testnas/.scripts/testenv.sh', '.testnas/acceptance/testnas/installer.go') }}
+          key: truenas-installed-${{ matrix.version }}-${{ hashFiles('.testnas/.scripts/testenv.sh', '.testnas/acceptance/testnas/installer.go') }}
 
       # make owns the machine's life, so CI runs exactly what a developer with such a machine runs
       - name: Run the live suite
@@ -83,7 +90,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-machine
+          name: test-machine-${{ matrix.version }}
           path: ~/.cache/truenas-mcp/testenv/logs/
           if-no-files-found: ignore
 

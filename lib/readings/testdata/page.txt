@@ -193,7 +193,7 @@ truenas_pool_free_bytes{pool="tank"} 1.099511627776e+13
 # TYPE truenas_pool_freeing_bytes gauge
 truenas_pool_freeing_bytes{pool="boot-pool"} 0
 truenas_pool_freeing_bytes{pool="tank"} 4.294967296e+09
-# HELP truenas_pool_healthy Whether the NAS calls the pool healthy (1) or not (0). The boot pool is one of them.
+# HELP truenas_pool_healthy Whether the pool is healthy (1) or not (0): undamaged, whatever the NAS calls it. The boot pool is one of them.
 # TYPE truenas_pool_healthy gauge
 truenas_pool_healthy{pool="boot-pool"} 1
 truenas_pool_healthy{pool="tank"} 0
@@ -298,7 +298,7 @@ truenas_pool_vdev_write_errors{class="data",pool="boot-pool",vdev="mirror-0"} 0
 truenas_pool_vdev_write_errors{class="data",pool="tank",vdev="raidz2-0"} 0
 truenas_pool_vdev_write_errors{class="spare",pool="tank",vdev="sde1"} 0
 truenas_pool_vdev_write_errors{class="special",pool="tank",vdev="mirror-1"} 0
-# HELP truenas_pool_warning Whether the NAS has a warning about the pool (1) or not (0).
+# HELP truenas_pool_warning Whether a healthy pool wants looking at (1) or not (0): it is rebuilding onto a disk, or could take newer features.
 # TYPE truenas_pool_warning gauge
 truenas_pool_warning{pool="boot-pool"} 0
 truenas_pool_warning{pool="tank"} 1

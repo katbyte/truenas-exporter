@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/gookit/color v1.6.3
 	github.com/katbyte/go-kt v0.9.3
-	github.com/katbyte/truenas-mcp v0.2.2
+	github.com/katbyte/truenas-mcp v0.4.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
@@ -19,7 +19,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/katbyte/pandorest v0.14.1 // indirect
+	github.com/katbyte/pandorest v0.15.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect

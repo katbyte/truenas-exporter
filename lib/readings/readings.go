@@ -38,8 +38,8 @@ var (
 	updateAvailable   = reading("update_available", "Whether the NAS says a newer version of TrueNAS is available (1) or not (0).")
 	updateCheckFailed = reading("update_check_failed", "Whether the NAS could not find out if there is a newer version (1) or could (0).")
 
-	poolHealthy       = reading("pool_healthy", "Whether the NAS calls the pool healthy (1) or not (0). The boot pool is one of them.", "pool")
-	poolWarning       = reading("pool_warning", "Whether the NAS has a warning about the pool (1) or not (0).", "pool")
+	poolHealthy       = reading("pool_healthy", "Whether the pool is healthy (1) or not (0): undamaged, whatever the NAS calls it. The boot pool is one of them.", "pool")
+	poolWarning       = reading("pool_warning", "Whether a healthy pool wants looking at (1) or not (0): it is rebuilding onto a disk, or could take newer features.", "pool")
 	poolStatus        = reading("pool_status", "Always 1, with the pool's status: ONLINE, DEGRADED, FAULTED, OFFLINE, UNAVAIL or REMOVED.", "pool", "status")
 	poolSize          = reading("pool_size_bytes", "The size of the pool, before what parity and mirrors take.", "pool")
 	poolAllocated     = reading("pool_allocated_bytes", "How much of the pool is written to, parity and mirrors included.", "pool")
