@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-15)
 
 - **Built for and tested on TrueNAS 27.** It still runs on 25.10.
 - **A damaged pool is unhealthy on TrueNAS 27 too.** A 27 calls it healthy; `truenas_pool_healthy` and `truenas_pool_warning` now go by what ZFS says.
