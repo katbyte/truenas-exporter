@@ -97,7 +97,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil || f.Listen != ":9089" || every[poll.AreaSystem] != 30*time.Second || every[poll.AreaDisks] != 5*time.Minute || every[poll.AreaSnapshots] != 10*time.Minute || f.DatasetDepth != 1 || f.ClockCorrection != 500*time.Millisecond {
 		t.Errorf("defaults = %s, every %s, %s and %s (%v), datasets %d deep, the clock corrected by %s; want :9089, 30s, 5m, 10m, 1 and 500ms", f.Listen, every[poll.AreaSystem], every[poll.AreaDisks], every[poll.AreaSnapshots], err, f.DatasetDepth, f.ClockCorrection)
 	}
-	if f.Server != "" || f.Username != "" || f.APIKey != "" || f.CertificateFile != "" || f.CAFile != "" || f.SkipCertificateCheck || f.SendKeyUnchecked || f.Labels != "" || f.Metrics != "" || f.Skip != "" || f.Intervals != "" {
+	if f.Server != "" || f.Username != "" || f.APIKey != "" || f.CertificateFile != "" || f.CAFile != "" || f.SkipCertificateCheck || f.SendKeyUnchecked || f.NoChannelBinding || f.Labels != "" || f.Metrics != "" || f.Skip != "" || f.Intervals != "" {
 		t.Errorf("a NAS, a certificate, a label, a part of the NAS to leave out or an interval is set with nothing given: %+v", f)
 	}
 }
@@ -113,6 +113,7 @@ func TestEveryFlagHasAnEnvironmentVariable(t *testing.T) {
 	t.Setenv("TRUENAS_EXPORTER_CA_FILE", "/etc/authority.pem")
 	t.Setenv("TRUENAS_EXPORTER_SKIP_CERTIFICATE_CHECK", "true")
 	t.Setenv("TRUENAS_EXPORTER_SEND_KEY_UNCHECKED", "true")
+	t.Setenv("TRUENAS_EXPORTER_NO_CHANNEL_BINDING", "true")
 	t.Setenv("TRUENAS_EXPORTER_LISTEN", "127.0.0.1:9000")
 	t.Setenv("TRUENAS_EXPORTER_LABELS", "hostname=nas")
 	t.Setenv("TRUENAS_EXPORTER_DATASET_DEPTH", "3")
@@ -122,7 +123,7 @@ func TestEveryFlagHasAnEnvironmentVariable(t *testing.T) {
 	t.Setenv("TRUENAS_EXPORTER_CLOCK_CORRECTION", "250ms")
 
 	want := FlagData{
-		Server: testServer, Username: testUser, APIKey: testKey, CertificateFile: "/etc/nas.pem", CAFile: "/etc/authority.pem", SkipCertificateCheck: true, SendKeyUnchecked: true,
+		Server: testServer, Username: testUser, APIKey: testKey, CertificateFile: "/etc/nas.pem", CAFile: "/etc/authority.pem", SkipCertificateCheck: true, SendKeyUnchecked: true, NoChannelBinding: true,
 		Listen: "127.0.0.1:9000", Labels: "hostname=nas", DatasetDepth: 3, Metrics: "pools,disks", Skip: "disks", Intervals: "snapshots=30m", ClockCorrection: 250 * time.Millisecond,
 	}
 	if got := *must(t); got != want {
@@ -227,12 +228,12 @@ func TestConnection(t *testing.T) {
 		t.Errorf("connection = %+v, want %+v", got, want)
 	}
 
-	for _, one := range []FlagData{{CAFile: "/etc/authority.pem"}, {SkipCertificateCheck: true}, {SkipCertificateCheck: true, SendKeyUnchecked: true}, {}} {
+	for _, one := range []FlagData{{CAFile: "/etc/authority.pem"}, {SkipCertificateCheck: true}, {SkipCertificateCheck: true, SendKeyUnchecked: true}, {NoChannelBinding: true}, {}} {
 		one.Server, one.Username, one.APIKey = testServer, testUser, testKey
 
 		got, err := one.connection()
-		if err != nil || got.caFile != one.CAFile || got.skipCheck != one.SkipCertificateCheck || got.sendUnchecked != one.SendKeyUnchecked || got.certFile != "" {
-			t.Errorf("connection of %+v = %+v, %v; want the one way it names of trusting the certificate, or none", one, got, err)
+		if err != nil || got.caFile != one.CAFile || got.skipCheck != one.SkipCertificateCheck || got.sendUnchecked != one.SendKeyUnchecked || got.unbound != one.NoChannelBinding || got.certFile != "" {
+			t.Errorf("connection of %+v = %+v, %v; want the one way it names of trusting the certificate, or none, and the login tied unless told", one, got, err)
 		}
 	}
 

@@ -83,6 +83,7 @@ Each setting is a flag, an environment variable or a line in a settings file. [d
 | `TRUENAS_EXPORTER_CA_FILE` | `--ca-file` | an authority to trust for the NAS's certificate |
 | `TRUENAS_EXPORTER_SKIP_CERTIFICATE_CHECK` | `--skip-certificate-check` | accept any certificate |
 | `TRUENAS_EXPORTER_SEND_KEY_UNCHECKED` | `--send-key-unchecked` | send the key without checking the certificate |
+| `TRUENAS_EXPORTER_NO_CHANNEL_BINDING` | `--no-channel-binding` | for a NAS behind a reverse proxy |
 | `TRUENAS_EXPORTER_LISTEN` | `--listen` | where the page is served, default `:9089` |
 | `TRUENAS_EXPORTER_LABELS` | `--labels` | labels for every reading, as `name=value,name=value` |
 | `TRUENAS_EXPORTER_INTERVALS` | `--intervals` | how often to ask about a part, like `snapshots=30m` |

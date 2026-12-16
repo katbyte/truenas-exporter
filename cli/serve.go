@@ -32,6 +32,9 @@ is for a NAS given a certificate with its own name on it. --skip-certificate-che
 certificate, and then a TrueNAS before version 26, which takes a key only as it is, is not
 sent the key unless --send-key-unchecked says to hand it to whatever answers.
 
+A NAS reached through a reverse proxy shows the proxy's certificate, not its own, and a
+TrueNAS from version 26 on then refuses the key. --no-channel-binding lets it log in.
+
 --dataset-depth says how far below its pool a dataset may be and still be named: the names
 further down are often people's. Every dataset and snapshot is counted however deep.
 
@@ -41,9 +44,10 @@ scrapes the page adds none of its own.
 Every setting is also an environment variable: TRUENAS_EXPORTER_SERVER,
 TRUENAS_EXPORTER_USERNAME and TRUENAS_EXPORTER_API_KEY, TRUENAS_EXPORTER_CERTIFICATE_FILE,
 TRUENAS_EXPORTER_CA_FILE, TRUENAS_EXPORTER_SKIP_CERTIFICATE_CHECK,
-TRUENAS_EXPORTER_SEND_KEY_UNCHECKED, TRUENAS_EXPORTER_LISTEN, TRUENAS_EXPORTER_LABELS,
-TRUENAS_EXPORTER_DATASET_DEPTH, TRUENAS_EXPORTER_METRICS, TRUENAS_EXPORTER_SKIP,
-TRUENAS_EXPORTER_INTERVALS and TRUENAS_EXPORTER_CLOCK_CORRECTION.`,
+TRUENAS_EXPORTER_SEND_KEY_UNCHECKED, TRUENAS_EXPORTER_NO_CHANNEL_BINDING,
+TRUENAS_EXPORTER_LISTEN, TRUENAS_EXPORTER_LABELS, TRUENAS_EXPORTER_DATASET_DEPTH,
+TRUENAS_EXPORTER_METRICS, TRUENAS_EXPORTER_SKIP, TRUENAS_EXPORTER_INTERVALS and
+TRUENAS_EXPORTER_CLOCK_CORRECTION.`,
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {

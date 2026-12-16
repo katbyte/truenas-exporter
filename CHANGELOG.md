@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A TrueNAS 26 or later can be reached through a reverse proxy.** `--no-channel-binding` lets its login through.
 - **The licence is now AGPL-3.0.** Anyone who runs a changed copy for others over a network must share their changes.
 - **Built with Go 1.27.5, which closes a hole that let a forged certificate pass as real.**
 

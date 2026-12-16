@@ -46,6 +46,10 @@ Takes whatever certificate is shown. The connection is still encrypted, but noth
 
 The NAS's certificate has to be one the system already trusts.
 
+### `--no-channel-binding`
+
+For a NAS reached through a reverse proxy. TrueNAS 26 and later check that the certificate the program was shown is the NAS's own, and the proxy shows its own instead, so a right key is refused. This setting skips that check. The key is still never sent.
+
 ## The settings file
 
 The program reads `~/.truenas-exporter` or `./.truenas-exporter`. Keys are the long flag names in capitals, with an underscore between words:

@@ -784,6 +784,33 @@ func TestPrintAgainstATrueNAS26(t *testing.T) {
 	}
 }
 
+// A reverse proxy shows a certificate of its own, and a TrueNAS from version 26 on refuses a key that comes through one: the login is tied to
+// the certificate shown, which is not the NAS's. --no-channel-binding leaves it untied, and the NAS is reached.
+//
+//nolint:paralleltest // viper is global state; Make mutates it
+func TestATrueNAS26BehindAProxyIsReachedOnlyWhenToldTheLoginIsNotTied(t *testing.T) {
+	alone(t)
+
+	nas := truenastest.New(t, truenastest.Version26())
+	nas.Answer("system.info", json.RawMessage(`{"version": "27.0.1"}`))
+	nas.Answer("system.state", "READY")
+
+	reach := []string{"--server", truenastest.InTheMiddle(t, nas), "--username", nas.Username(), "--api-key", nas.Key(), "--skip-certificate-check"}
+
+	page, err := printed(t, reach...)
+	if err == nil || !strings.Contains(page, "truenas_up 0") || nas.Dials() == 0 || nas.Logins() != 0 {
+		t.Errorf("print through a proxy = %v after %d dials and %d logins, want the NAS reached and the login refused:\n%s", err, nas.Dials(), nas.Logins(), page)
+	}
+
+	alone(t)
+
+	// the stand-in answers only the two methods it was given, so the polls of the rest fail: what matters here is that it was logged into
+	page, _ = printed(t, append(reach, "--no-channel-binding")...)
+	if nas.Logins() != 1 || !strings.Contains(page, "truenas_up 1") {
+		t.Errorf("print --no-channel-binding through a proxy logged in %d times, want once and the NAS up:\n%s", nas.Logins(), page)
+	}
+}
+
 // The NAS revokes a key sent to it in the clear, so an address that is not TLS is refused before anything is sent to it.
 //
 //nolint:paralleltest // viper is global state; Make mutates it

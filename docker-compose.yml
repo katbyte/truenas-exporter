@@ -36,6 +36,7 @@ services:
       - "TRUENAS_EXPORTER_LOG=INFO"
       # - "TRUENAS_EXPORTER_CERTIFICATE_FILE=/etc/truenas-exporter/nas.pem"  # with the volume above, for a NAS that still shows the certificate it came with
       # - "TRUENAS_EXPORTER_CA_FILE=/etc/truenas-exporter/ca.pem"  # in place of the certificate, for a NAS given one with its own name on it
+      # - "TRUENAS_EXPORTER_NO_CHANNEL_BINDING=true"              # for a TrueNAS 26 or later reached through a reverse proxy, which refuses the key otherwise
       # - "TRUENAS_EXPORTER_LABELS=hostname=nas"                  # labels for every reading, when whatever scrapes the page adds none of its own
       # - "TRUENAS_EXPORTER_DATASET_DEPTH=1"                      # how far below its pool a dataset may be and still be named
       # - "TRUENAS_EXPORTER_METRICS=pools,disks"                  # the parts of the NAS to ask about, all of them unless set; docs/settings.md lists them

@@ -31,6 +31,10 @@ func connect(c connection) (poll.NAS, func(), error) {
 		login = append(login, truenasrpc.EvenUnchecked())
 	}
 
+	if c.unbound {
+		login = append(login, truenasrpc.WithoutChannelBinding())
+	}
+
 	conn, err := truenasrpc.New(c.server, truenasrpc.APIKey(c.username, c.key, login...), opts...)
 	if err != nil {
 		return nil, nil, err

@@ -38,6 +38,7 @@ type FlagData struct {
 	CAFile               string        `mapstructure:"ca-file"`
 	SkipCertificateCheck bool          `mapstructure:"skip-certificate-check"`
 	SendKeyUnchecked     bool          `mapstructure:"send-key-unchecked"`
+	NoChannelBinding     bool          `mapstructure:"no-channel-binding"`
 	Listen               string        `mapstructure:"listen"`
 	Labels               string        `mapstructure:"labels"`
 	DatasetDepth         int           `mapstructure:"dataset-depth"`
@@ -56,6 +57,7 @@ var envNames = map[string]string{
 	"ca-file":                "TRUENAS_EXPORTER_CA_FILE",
 	"skip-certificate-check": "TRUENAS_EXPORTER_SKIP_CERTIFICATE_CHECK",
 	"send-key-unchecked":     "TRUENAS_EXPORTER_SEND_KEY_UNCHECKED",
+	"no-channel-binding":     "TRUENAS_EXPORTER_NO_CHANNEL_BINDING",
 	"listen":                 "TRUENAS_EXPORTER_LISTEN",
 	"labels":                 "TRUENAS_EXPORTER_LABELS",
 	"dataset-depth":          "TRUENAS_EXPORTER_DATASET_DEPTH",
@@ -85,6 +87,7 @@ func configureFlags(root *cobra.Command) error {
 	pflags.String("ca-file", "", "trust the certificates in this PEM file as well as the system's, for a NAS given a certificate with its own name on it")
 	pflags.Bool("skip-certificate-check", false, "take whatever certificate the NAS shows: nothing then says it is the NAS that answers, and a TrueNAS before version 26 is not sent the key unless --send-key-unchecked is given too")
 	pflags.Bool("send-key-unchecked", false, "with --skip-certificate-check, send the key to a TrueNAS before version 26 all the same: it takes a key only as it is, so whatever answers at the address is handed it")
+	pflags.Bool("no-channel-binding", false, "for a NAS reached through a reverse proxy, which shows a certificate of its own: a TrueNAS from version 26 on refuses a key that comes that way unless this is set")
 	pflags.String("listen", defaultListen, "serve the metrics page on this address")
 	pflags.String("labels", "", "labels to put on every reading, as name=value,name=value: hostname=nas say, when whatever scrapes the page adds none of its own")
 	pflags.Int("dataset-depth", readings.DefaultDatasetDepth, "how far below its pool a dataset may be and still be named on the page: 0 for each pool's own alone, 1 for those directly under it too")
@@ -190,6 +193,8 @@ type connection struct {
 	skipCheck bool
 	// sendUnchecked has the key sent to a NAS whose certificate was not checked, which only an older TrueNAS asks for.
 	sendUnchecked bool
+	// unbound logs in without tying the login to the certificate shown, which a newer TrueNAS behind a reverse proxy needs: the proxy's is not its own.
+	unbound bool
 	// clockCorrection is added to the time the NAS gives, as nas.Options says.
 	clockCorrection time.Duration
 }
@@ -225,7 +230,7 @@ func (f *FlagData) connection() (connection, error) {
 		return connection{}, fmt.Errorf("--dataset-depth (%s) cannot be less than 0, which is each pool's own dataset: %d", envNames["dataset-depth"], f.DatasetDepth)
 	}
 
-	return connection{server: f.Server, username: f.Username, key: f.APIKey, certFile: f.CertificateFile, caFile: f.CAFile, skipCheck: f.SkipCertificateCheck, sendUnchecked: f.SendKeyUnchecked, clockCorrection: f.ClockCorrection}, nil
+	return connection{server: f.Server, username: f.Username, key: f.APIKey, certFile: f.CertificateFile, caFile: f.CAFile, skipCheck: f.SkipCertificateCheck, sendUnchecked: f.SendKeyUnchecked, unbound: f.NoChannelBinding, clockCorrection: f.ClockCorrection}, nil
 }
 
 // skipped is the groups of readings the settings leave off the page: those --metrics does not name, when it names any, and those --skip names. A
