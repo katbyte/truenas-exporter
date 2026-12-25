@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Built on go-kt 0.10.0 and truenas-mcp 0.4.2.**
+
 ## 0.4.0 (2026-12-15)
 
 - **Built for and tested on TrueNAS 27.** It still runs on 25.10.

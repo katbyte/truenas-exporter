@@ -25,7 +25,7 @@ github.com/gookit/color
 # github.com/inconshreveable/mousetrap v1.1.0
 ## explicit; go 1.18
 github.com/inconshreveable/mousetrap
-# github.com/katbyte/go-kt v0.9.3
+# github.com/katbyte/go-kt v0.10.0
 ## explicit; go 1.27.0
 github.com/katbyte/go-kt/clog
 github.com/katbyte/go-kt/httpc
@@ -38,10 +38,10 @@ github.com/katbyte/go-kt/prometheus/metrics
 github.com/katbyte/go-kt/prometheus/metricstest
 github.com/katbyte/go-kt/prometheus/poller
 github.com/katbyte/go-kt/version
-# github.com/katbyte/pandorest v0.15.0
+# github.com/katbyte/pandorest v0.20.2
 ## explicit; go 1.27.0
 github.com/katbyte/pandorest/client
-# github.com/katbyte/truenas-mcp v0.4.0
+# github.com/katbyte/truenas-mcp v0.4.2
 ## explicit; go 1.27.0
 github.com/katbyte/truenas-mcp/acceptance/layout
 github.com/katbyte/truenas-mcp/sdk/truenas
