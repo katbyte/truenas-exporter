@@ -39,7 +39,7 @@ github.com/katbyte/go-kt/prometheus/metrics
 github.com/katbyte/go-kt/prometheus/metricstest
 github.com/katbyte/go-kt/prometheus/poller
 github.com/katbyte/go-kt/version
-# github.com/katbyte/pandorest v0.20.2
+# github.com/katbyte/pandorest v0.21.2
 ## explicit; go 1.27.0
 github.com/katbyte/pandorest/client
 # github.com/katbyte/truenas-mcp v0.4.2
