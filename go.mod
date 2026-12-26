@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/gookit/color v1.6.3
-	github.com/katbyte/go-kt v0.10.0
+	github.com/katbyte/go-kt v0.12.1
 	github.com/katbyte/truenas-mcp v0.4.2
 	github.com/prometheus/client_golang v1.25.0
 	github.com/spf13/cobra v1.10.2

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Built on go-kt 0.10.0 and truenas-mcp 0.4.2.**
+- **Built on go-kt 0.12.1 and truenas-mcp 0.4.2.**
 
 ## 0.4.0 (2026-12-15)
 
