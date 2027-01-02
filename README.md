@@ -23,6 +23,13 @@ go install github.com/katbyte/truenas-exporter@latest
 brew install katbyte/tap/truenas-exporter
 ```
 
+Every release is signed with cosign and carries a record of how it was built. To check a download, or the image:
+
+```bash
+gh attestation verify truenas-exporter_*_linux_amd64.tar.gz --repo katbyte/truenas-exporter
+gh attestation verify oci://ghcr.io/katbyte/truenas-exporter:latest --repo katbyte/truenas-exporter
+```
+
 ## Quick start
 
 1. On the NAS, make a user with the read-only administrator role, and an API key for that user.
